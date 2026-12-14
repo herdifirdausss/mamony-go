@@ -1,0 +1,126 @@
+name: X07 temporary architecture evidence
+on:
+  push:
+    branches: [evidence/x07-architecture-matrix]
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GOENV: "off"
+      GOFLAGS: ""
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version-file: .go-version
+          cache: false
+      - name: Collect evidence
+        shell: bash
+        run: |
+          set -eu
+          E="$RUNNER_TEMP/x07-evidence"
+          mkdir -p "$E"
+          git rev-parse HEAD > "$E/commit.txt"
+          git status --porcelain > "$E/status.txt"
+          go version > "$E/go-version.txt"
+          go env GOOS GOARCH CGO_ENABLED GOFLAGS GOENV GOTOOLCHAIN > "$E/go-env.txt"
+          git ls-files '*.go' > "$E/go-files.txt"
+          python3 - <<'PY' > "$E/constraints.tsv"
+          import pathlib, re, subprocess
+          for name in subprocess.check_output(['git','ls-files','-z','*.go']).decode().split('\0'):
+              if not name: continue
+              for n,line in enumerate(pathlib.Path(name).read_text().splitlines(),1):
+                  if re.match(r'^\s*//\s*(go:build|\+build)\b',line):
+                      print(name,n,line,sep='\t')
+          PY
+          go tool dist list > "$E/platforms.txt"
+          python3 - <<'PY' > "$E/filename-constraints.tsv"
+          import pathlib, subprocess
+          platforms = [x.split('/') for x in subprocess.check_output(['go','tool','dist','list'],text=True).splitlines()]
+          oses = {x[0] for x in platforms} | {'hurd','zos'}
+          arches = {x[1] for x in platforms}
+          for name in subprocess.check_output(['git','ls-files','*.go'],text=True).splitlines():
+              stem = pathlib.Path(name).stem.removesuffix('_test')
+              parts = stem.split('_')
+              if len(parts)>1 and parts[-1] in oses|arches:
+                  print(name, '_'.join(parts[-2:]) if len(parts)>2 and parts[-2] in oses and parts[-1] in arches else parts[-1],sep='\t')
+          PY
+          go install github.com/fe3dback/go-arch-lint@v1.19.2
+          export PATH="$(go env GOPATH)/bin:$PATH"
+          go version -m "$(command -v go-arch-lint)" > "$E/linter-version.txt"
+          go build -o "$RUNNER_TEMP/archcheck" ./tools/archcheck
+          failed=0
+          capture() {
+            local name="$1"; shift
+            local rc=0
+            "$@" > "$E/$name.log" 2>&1 || rc=$?
+            printf '%s\t%s\n' "$name" "$rc" >> "$E/exit-codes.tsv"
+            if [ "$rc" -ne 0 ]; then failed=1; fi
+          }
+          for mode in default integration combined; do
+            case "$mode" in
+              default) export GOFLAGS="" ;;
+              integration) export GOFLAGS="-tags=integration" ;;
+              combined) export GOFLAGS="-tags=integration,browser_e2e" ;;
+            esac
+            rc=0
+            go list -json ./... > "$E/$mode.json" 2> "$E/$mode-list.stderr" || rc=$?
+            printf '%s\t%s\n' "$mode-list" "$rc" >> "$E/exit-codes.tsv"
+            if [ "$rc" -ne 0 ] || [ ! -s "$E/$mode.json" ]; then failed=1; fi
+            capture "$mode-archcheck" "$RUNNER_TEMP/archcheck"
+            capture "$mode-archlint" go-arch-lint check --project-path .
+          done
+          # Isolated fixture: same module name for the custom checker's path rules.
+          F="$RUNNER_TEMP/x07-fixture"
+          mkdir -p "$F/internal/platform/example" "$F/internal/modules/ledger/internal/domain"
+          printf 'module github.com/herdifirdausss/mamony-go\n\ngo 1.27.5\n' > "$F/go.mod"
+          cp .go-arch-lint.yml "$F/.go-arch-lint.yml"
+          printf 'package example\nconst Value = 1\n' > "$F/internal/platform/example/value.go"
+          printf 'package domain\nconst Valid = 1\n' > "$F/internal/modules/ledger/internal/domain/valid.go"
+          cd "$F"
+          for fixture in default integration combined; do
+            case "$fixture" in
+              default) constraint='!integration && !browser_e2e' ;;
+              integration) constraint='integration && !browser_e2e' ;;
+              combined) constraint='integration && browser_e2e' ;;
+            esac
+            printf '//go:build %s\n\npackage domain\nimport "github.com/herdifirdausss/mamony-go/internal/platform/example"\nvar Forbidden = example.Value\n' "$constraint" > internal/modules/ledger/internal/domain/forbidden.go
+            for mode in default integration combined; do
+              case "$mode" in
+                default) export GOFLAGS="" ;;
+                integration) export GOFLAGS="-tags=integration" ;;
+                combined) export GOFLAGS="-tags=integration,browser_e2e" ;;
+              esac
+              for tool in archcheck archlint; do
+                rc=0
+                log="$E/fixture-$fixture-$mode-$tool.log"
+                if [ "$tool" = archcheck ]; then
+                  "$RUNNER_TEMP/archcheck" > "$log" 2>&1 || rc=$?
+                else
+                  go-arch-lint check --project-path . > "$log" 2>&1 || rc=$?
+                fi
+                expected=0
+                if [ "$fixture" = "$mode" ]; then expected=1; fi
+                printf '%s\t%s\t%s\t%s\t%s\n' "$fixture" "$mode" "$tool" "$expected" "$rc" >> "$E/fixture-results.tsv"
+                if [ "$expected" = 0 ] && [ "$rc" != 0 ]; then failed=1; fi
+                if [ "$expected" = 1 ]; then
+                  if [ "$rc" = 0 ] || ! grep -Eiq 'domain.*platform|platform.*domain' "$log"; then failed=1; fi
+                fi
+              done
+            done
+          done
+          exit "$failed"
+      - name: Upload raw evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: x07-architecture-evidence
+          path: ${{ runner.temp }}/x07-evidence/
+          if-no-files-found: error
+          retention-days: 7
