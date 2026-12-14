@@ -63,11 +63,13 @@ jobs:
             printf '%s\t%s\n' "$name" "$rc" >> "$E/exit-codes.tsv"
             if [ "$rc" -ne 0 ]; then failed=1; fi
           }
-          for mode in default integration combined; do
+          for mode in default integration combined perf all; do
             case "$mode" in
               default) export GOFLAGS="" ;;
               integration) export GOFLAGS="-tags=integration" ;;
               combined) export GOFLAGS="-tags=integration,browser_e2e" ;;
+              perf) export GOFLAGS="-tags=integration,identity_perf" ;;
+              all) export GOFLAGS="-tags=integration,browser_e2e,identity_perf" ;;
             esac
             rc=0
             go list -json ./... > "$E/$mode.json" 2> "$E/$mode-list.stderr" || rc=$?
@@ -80,7 +82,25 @@ jobs:
           F="$RUNNER_TEMP/x07-fixture"
           mkdir -p "$F/internal/platform/example" "$F/internal/modules/ledger/internal/domain"
           printf 'module github.com/herdifirdausss/mamony-go\n\ngo 1.27.5\n' > "$F/go.mod"
-          cp .go-arch-lint.yml "$F/.go-arch-lint.yml"
+          cat > "$F/.go-arch-lint.yml" <<'YAML'
+          version: 3
+          workdir: internal
+          allow:
+            depOnAnyVendor: false
+            deepScan: true
+          components:
+            ledger_domain:
+              in: modules/ledger/internal/domain/**
+            platform:
+              in: platform/**
+          deps:
+            ledger_domain:
+              mayDependOn:
+                - ledger_domain
+            platform:
+              mayDependOn:
+                - platform
+          YAML
           printf 'package example\nconst Value = 1\n' > "$F/internal/platform/example/value.go"
           printf 'package domain\nconst Valid = 1\n' > "$F/internal/modules/ledger/internal/domain/valid.go"
           cd "$F"
