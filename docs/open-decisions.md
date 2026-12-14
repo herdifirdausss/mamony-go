@@ -18,7 +18,7 @@ Consult the linked record for the exact decision scope. Independent technical ac
 
 ## Foundation and access
 
-**DEC-01 ACCEPTED by the repository owner on 2026-11-21:** PostgreSQL 18.7, Go 1.27 (CI toolchain 1.27.4), native pgx v5, and SQL-only golang-migrate v4 with database-committed SHA-256 fingerprint verification and separate owner/migrator/runtime roles. [Research and trade-offs](proposals/postgresql-foundation.md#dec-01--proposed-runtimedatabase-implementation-decision-g1g3) remain available for context. Acceptance of the design is not equivalent to passing migration tests or deploying production credentials; see [migration runbook](runbooks/platform-migrations.md). The release image digest and production secret source must be pinned/verified at deployment.
+**DEC-01 ACCEPTED by the repository owner on 2026-11-21:** PostgreSQL 18.7, Go 1.27 (historical CI toolchain 1.27.4; current pin in [`.go-version`](../.go-version)), native pgx v5, and SQL-only golang-migrate v4 with database-committed SHA-256 fingerprint verification and separate owner/migrator/runtime roles. [Research and trade-offs](proposals/postgresql-foundation.md#dec-01--proposed-runtimedatabase-implementation-decision-g1g3) remain available for context. Acceptance of the design is not equivalent to passing migration tests or deploying production credentials; see [migration runbook](runbooks/platform-migrations.md). The release image digest and production secret source must be pinned/verified at deployment.
 
 | ID | Choice | Decision evidence |
 |---|---|---|
@@ -82,59 +82,34 @@ Use the [Identity issue #20](https://github.com/herdifirdausss/mamony-go/issues/
 
 ### Enrollment decision history links
 
-The original anchors below lead to dated decision records covering PRs #25–#38. Read the current decision scope above before using an older candidate record.
+The dated PR #25–#38 records already live in [Identity enrollment history](history/identity-enrollment.md#decision-records). The links below preserve the original entry anchors for existing references; current release decisions are above.
 
-#### DEC-ID-DELIVERY (draft — operational approval required)
-
-[Read the original slice record](history/identity-enrollment.md#dec-id-delivery-draft--operational-approval-required).
-
-#### DEC-ID-DELIVERY-RUNTIME (draft, production enablement not approved)
-
-[Read the original slice record](history/identity-enrollment.md#dec-id-delivery-runtime-draft-production-enablement-not-approved).
-
-#### DEC-ID-EMAIL-ADMISSION (Draft, internal-only policy, external approval pending)
-
-[Read the original slice record](history/identity-enrollment.md#dec-id-email-admission-draft-internal-only-policy-external-approval-pending).
-
-#### DEC-ID-ANONYMOUS-ADMISSION (Draft, operational trust not approved)
-
-[Read the original slice record](history/identity-enrollment.md#dec-id-anonymous-admission-draft-operational-trust-not-approved).
-
-#### DEC-ID-RETENTION — Draft, requires privacy/legal/operations approval
-
-[Read the original slice record](history/identity-enrollment.md#dec-id-retention--draft-requires-privacylegaloperations-approval).
-
-#### DEC-ID-HTTP-ENROLLMENT — Draft PR #31 (never mounted)
-
-[Read the original slice record](history/identity-enrollment.md#dec-id-http-enrollment--draft-pr-31-never-mounted).
-
-#### DEC-ID-RECONCILIATION — Draft PR #32 (not deployed)
-
-[Read the original slice record](history/identity-enrollment.md#dec-id-reconciliation--draft-pr-32-not-deployed).
-
-#### DEC-ID-RECONCILE-OPS — Draft PR #33 (no automatic deployment)
-
-[Read the original slice record](history/identity-enrollment.md#dec-id-reconcile-ops--draft-pr-33-no-automatic-deployment).
-
-#### DEC-ID-EMAIL-CONFIRM-HTTP — Draft PR #34 (not mounted)
-
-[Read the original slice record](history/identity-enrollment.md#dec-id-email-confirm-http--draft-pr-34-not-mounted).
-
-#### DEC-ID-CONFIRM-ADMISSION — Draft PR #35 (internal candidate only)
-
-[Read the original slice record](history/identity-enrollment.md#dec-id-confirm-admission--draft-pr-35-internal-candidate-only).
-
-#### DEC-ID-CONFIRM-FAILURE-CLASSIFICATION — Draft PR #36
-
-[Read the original slice record](history/identity-enrollment.md#dec-id-confirm-failure-classification--draft-pr-36).
-
-#### DEC-ID-VERIFICATION-PAGE — Draft PR #37 (unmounted candidate)
-
-[Read the original slice record](history/identity-enrollment.md#dec-id-verification-page--draft-pr-37-unmounted-candidate).
-
-#### DEC-ID-BROWSER-E2E — stacked Draft PR #38
-
-[Read the original slice record](history/identity-enrollment.md#dec-id-browser-e2e--stacked-draft-pr-38).
+<a name="dec-id-delivery-draft--operational-approval-required"></a>
+- [DEC-ID-DELIVERY (draft — operational approval required)](history/identity-enrollment.md#dec-id-delivery-draft--operational-approval-required)
+<a name="dec-id-delivery-runtime-draft-production-enablement-not-approved"></a>
+- [DEC-ID-DELIVERY-RUNTIME (draft, production enablement not approved)](history/identity-enrollment.md#dec-id-delivery-runtime-draft-production-enablement-not-approved)
+<a name="dec-id-email-admission-draft-internal-only-policy-external-approval-pending"></a>
+- [DEC-ID-EMAIL-ADMISSION (Draft, internal-only policy, external approval pending)](history/identity-enrollment.md#dec-id-email-admission-draft-internal-only-policy-external-approval-pending)
+<a name="dec-id-anonymous-admission-draft-operational-trust-not-approved"></a>
+- [DEC-ID-ANONYMOUS-ADMISSION (Draft, operational trust not approved)](history/identity-enrollment.md#dec-id-anonymous-admission-draft-operational-trust-not-approved)
+<a name="dec-id-retention--draft-requires-privacylegaloperations-approval"></a>
+- [DEC-ID-RETENTION — Draft, requires privacy/legal/operations approval](history/identity-enrollment.md#dec-id-retention--draft-requires-privacylegaloperations-approval)
+<a name="dec-id-http-enrollment--draft-pr-31-never-mounted"></a>
+- [DEC-ID-HTTP-ENROLLMENT — Draft PR #31 (never mounted)](history/identity-enrollment.md#dec-id-http-enrollment--draft-pr-31-never-mounted)
+<a name="dec-id-reconciliation--draft-pr-32-not-deployed"></a>
+- [DEC-ID-RECONCILIATION — Draft PR #32 (not deployed)](history/identity-enrollment.md#dec-id-reconciliation--draft-pr-32-not-deployed)
+<a name="dec-id-reconcile-ops--draft-pr-33-no-automatic-deployment"></a>
+- [DEC-ID-RECONCILE-OPS — Draft PR #33 (no automatic deployment)](history/identity-enrollment.md#dec-id-reconcile-ops--draft-pr-33-no-automatic-deployment)
+<a name="dec-id-email-confirm-http--draft-pr-34-not-mounted"></a>
+- [DEC-ID-EMAIL-CONFIRM-HTTP — Draft PR #34 (not mounted)](history/identity-enrollment.md#dec-id-email-confirm-http--draft-pr-34-not-mounted)
+<a name="dec-id-confirm-admission--draft-pr-35-internal-candidate-only"></a>
+- [DEC-ID-CONFIRM-ADMISSION — Draft PR #35 (internal candidate only)](history/identity-enrollment.md#dec-id-confirm-admission--draft-pr-35-internal-candidate-only)
+<a name="dec-id-confirm-failure-classification--draft-pr-36"></a>
+- [DEC-ID-CONFIRM-FAILURE-CLASSIFICATION — Draft PR #36](history/identity-enrollment.md#dec-id-confirm-failure-classification--draft-pr-36)
+<a name="dec-id-verification-page--draft-pr-37-unmounted-candidate"></a>
+- [DEC-ID-VERIFICATION-PAGE — Draft PR #37 (unmounted candidate)](history/identity-enrollment.md#dec-id-verification-page--draft-pr-37-unmounted-candidate)
+<a name="dec-id-browser-e2e--stacked-draft-pr-38"></a>
+- [DEC-ID-BROWSER-E2E — stacked Draft PR #38](history/identity-enrollment.md#dec-id-browser-e2e--stacked-draft-pr-38)
 
 ## Identity login and session release decisions
 

@@ -7,6 +7,7 @@
 | Understand what Mamony Go does | [Product scope](product.md) → [current state](current-state.md) → [running packages](architecture.md#running-packages) |
 | Run the application or local checks | [Run locally](../README.md#run-locally) → [verification commands](engineering.md#verification) |
 | Plan or implement a change | Tracking issue → [change lifecycle](development-workflow.md#choose-a-change-path) → owning contract below → relevant ADR or proposal → [testing strategy](testing.md) |
+| Check active blockers | [Active Blockers](current-state.md#active-blockers) → owning issue or proposal for exact disposition |
 | Check a decision or prerequisite | [Decision lookup by capability](open-decisions.md#decision-lookup-by-capability) → linked decision or ADR for its status and scope |
 | Record review evidence or approval | [Verification commands](engineering.md#verification) → [PR template](../.github/pull_request_template.md) |
 | Report a security vulnerability | [Security policy](../SECURITY.md) |
@@ -45,6 +46,8 @@ For Identity, **account recovery** covers user account recovery and saved factor
 For recovery design review, start with the Platform lab for database observations, then read the Identity fence proposal for temporary-authority policy, and the recovery-session proposal for the session-specific design. Use each proposal's current disposition for blocker status.
 
 ## Find the source for each claim
+
+[Change lifecycle](development-workflow.md) is the canonical governance policy, including bounded solo synthetic mode. Contributor instructions and skills apply that policy; they do not independently authorize exceptions.
 
 | Question | Source |
 |---|---|
