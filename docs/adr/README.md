@@ -10,8 +10,8 @@ Implementation evidence is separate: a merged candidate is not an accepted desig
 
 | Decision | Decision status | Implementation / evidence | Scope and limits (existing record) |
 |---|---|---|---|
-| [ADR-0001 — Modular monolith and service boundaries](0001-go-modular-monolith.md) | Proposed | No acceptance inferred. | Proposed architecture. One default HTTP application, independent operational commands, and criteria for service or database extraction. |
-| [ADR-0002 — Ledger and data ownership](0002-ledger-and-data-ownership.md) | Accepted-Synthetic | [#87](https://github.com/herdifirdausss/mamony-go/pull/87) — documentation merged; K2a separately approved. | Owner-accepted bounded design direction. Canonical documentation alignment merged. |
+| [ADR-0001 — Modular monolith and service boundaries](0001-go-modular-monolith.md) | Proposed | Design proposal; implementation status not assessed here. | Proposed architecture. One default HTTP application, independent operational commands, and criteria for service or database extraction. |
+| [ADR-0002 — Ledger and data ownership](0002-ledger-and-data-ownership.md) | Accepted (bounded design direction) | [#87](https://github.com/herdifirdausss/mamony-go/pull/87) — documentation merged; K2a separately approved. | Owner-accepted bounded design direction. Canonical documentation alignment merged. |
 | [ADR-0003 — Public HTTP contract](0003-public-http-contract.md) | Contract baseline | Baseline; amount format unresolved. | Contract baseline. The wire-amount decision is open. |
 | [ADR-0004 — Internal password-authentication foundation](0004-password-authentication-foundation.md) | Proposed | [#39](https://github.com/herdifirdausss/mamony-go/pull/39) — merged candidate; no acceptance inferred. | Candidate only; read-only authenticator, no login/session route. |
 | [ADR-0005 — Pre-Argon2id login admission](0005-login-admission-before-argon2id.md) | Proposed | [#40](https://github.com/herdifirdausss/mamony-go/pull/40) — merged candidate; no acceptance inferred. | Candidate only; durable global/client/alias quotas before KDF, no login/session route. |
