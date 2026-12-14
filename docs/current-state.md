@@ -8,6 +8,24 @@ Snapshot inspected on **2026-11-28 (WIB)** at [main `99fe340`](https://github.co
 - The repository has separate migration, maintenance, reconciliation and Identity worker entrypoints. The default HTTP process starts only the health listeners. Production deployment and live delivery remain unverified.
 - [Profile A](architecture.md#security-authority-and-trust-boundaries) trusts the application runtime and its authoritative database. Independent technical acceptance is **DEFERRED** only for explicitly authorized bounded synthetic scopes; the #95 renewed exact-pair authorization record and #89 policy adoption evidence gap remain unresolved. Production readiness is **NOT ACCEPTED**.
 
+## Active Blockers
+
+This is the canonical navigation index for outstanding gates, not a new acceptance record. The detailed baseline and evidence below retain their original dates and scope. The issue inventory was rechecked on 2026-12-14 at [main `93d0849`](https://github.com/herdifirdausss/mamony-go/commit/93d0849e3fa574132e874fdc94f94a0544997979); no historical gate is closed by this checkpoint. Follow the owning issue or proposal for exact scope and live disposition.
+
+| Gate / area | Outstanding condition | Owning record |
+|---|---|---|
+| Governance | GOV-02 not satisfied; GOV-03 not established; adoption eligibility and #95 exact-pair authorization evidence unresolved. Ordinary Critical gates apply while eligibility is uncertain. | [#13](https://github.com/herdifirdausss/mamony-go/issues/13), [canonical lifecycle policy](development-workflow.md) |
+| PostgreSQL deployment and runtime | Deployment, grants, recovery and capability authorization remain pending. | [#14](https://github.com/herdifirdausss/mamony-go/issues/14), [#18](https://github.com/herdifirdausss/mamony-go/issues/18) |
+| Migration design | Independent acquisition STOP; H1/H2 BLOCKED; structural publication HOLD; 12 storage cases and 39 native ACs NOT RUN. Effective DEC-01 unchanged. | [#105](https://github.com/herdifirdausss/mamony-go/issues/105), [ADR-0042](adr/0042-context-aware-migration-executor.md) |
+| Recovery | RH-03 PARTIAL; independent currentness/history, authority coverage, RH-04/05 and production recovery objectives open. RF-01–07 NOT RUN; RF-08 and E2 BLOCKED. | [#14](https://github.com/herdifirdausss/mamony-go/issues/14), [#108](https://github.com/herdifirdausss/mamony-go/issues/108), [recovery evidence](#recovery-evidence-ids) |
+| Identity activation | Phase 1, passkey login, recovery authority, resource authorization, delivery and public activation remain open. SF-07/08 BLOCKED. | [#20](https://github.com/herdifirdausss/mamony-go/issues/20), [#78](https://github.com/herdifirdausss/mamony-go/issues/78), [#108](https://github.com/herdifirdausss/mamony-go/issues/108), [reader evidence](#shared-private-file-reader-evidence) |
+| Observability | Independent review pending; S0 BLOCKED; S1/S2/T1 NOT AUTHORIZED. | [FND-04 proposal](proposals/observability-foundation.md) |
+| Reference data | Full historical lifecycle, provenance and FND-02 acceptance open. | [Platform contract](contracts/platform.md#configuration-data-and-operations) |
+| Ledger and pilot | Full K2, K3 and later stages, runtime integration, money API and end-to-end pilot acceptance pending. | [#86](https://github.com/herdifirdausss/mamony-go/issues/86), [roadmap](roadmap.md#ledger-implementation-sequence) |
+| Public contract | Wire amount format unresolved before releasing an amount route. | [ADR-0003](adr/0003-public-http-contract.md#open-decision-on-wire-amounts) |
+
+Production readiness remains **NOT ACCEPTED**. This index does not replace the owning contracts, independent technical acceptance or separate activation approval.
+
 ## Merged baseline and remaining gates
 
 | Area | Decision and merged scope | Remaining |
