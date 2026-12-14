@@ -9,7 +9,7 @@ Introduce only the folders needed by the first accepted vertical slice. Do not p
 ```text
 cmd/<program>/                  # executable entry point
 internal/modules/<capability>/
-  module.go                     # facade commands and queries available to app
+  <responsibility>.go           # facade commands and queries available to app
   internal/
     domain/                     # aggregates, value types, invariants; no I/O
     usecase/                    # orchestrates domain and consumer-owned ports
