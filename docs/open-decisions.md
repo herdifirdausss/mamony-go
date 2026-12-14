@@ -6,7 +6,7 @@ See [current state](current-state.md) for the merged implementation and verifica
 
 | Capability | Start here |
 |---|---|
-| Platform and migrations | [Effective DEC-01 and Foundation choices](#foundation-and-access), [proposed DEC-01 amendment](#proposed-dec-01-amendment--foundation-105), [PostgreSQL contract](contracts/postgresql.md) |
+| Platform and migrations | [Effective DEC-01 and Foundation choices](#foundation-and-access), [withdrawn DEC-01 amendment record](#proposed-dec-01-amendment--foundation-105), [PostgreSQL contract](contracts/postgresql.md) |
 | Observability and telemetry | [Critical proposal #117](proposals/observability-foundation.md) (owner-approved candidate; independent technical review pending; no effective policy adoption) |
 | Identity and public access | [Enrollment release decisions](#identity-enrollment-release-decisions), [login and session release decisions](#identity-login-and-session-release-decisions), [password-change release decisions](#identity-password-change-release-decisions), [owning Identity contract](contracts/identity.md), [security architecture decisions](#security-architecture-decisions), [bounded passkey possession decision](#atomic-passkey-possession-verification-v36-critical-issue-78) |
 | Account recovery and passkeys | [Account-recovery release decisions](#identity-account-recovery-release-decisions), [passkey release decisions](#identity-passkey-release-decisions) |
@@ -29,6 +29,10 @@ Consult the linked record for the exact decision scope. Independent technical ac
 | DEC-05 | Approve a job role only when its access cannot use an existing service boundary. Define its exact grants. | Runtime catalog test, least privilege, and no access from a request handler. |
 
 ### Proposed DEC-01 amendment — Foundation #105
+
+**OD-02 retirement decision (2026-12-14; documentation candidate pending ordinary Critical review and merge):** retain effective DEC-01, golang-migrate v4.20.1 and database-committed SHA-256 fingerprints. Withdraw the native executor amendment without ever making it effective. Historical design and evidence below are retained, not current implementation authorization. Issue [#105](https://github.com/herdifirdausss/mamony-go/issues/105) remains open and a prerequisite to Ledger runtime or production use. Independent technical acceptance is not established; production readiness NOT ACCEPTED.
+
+Residual risks remain: caller cancellation is not propagated directly to `m.Up()`; the 45-second statement timeout is not a total deadline; dirty/SQL+fingerprint/clean updates are separate transactions; transport failure does not prove rollback; prefix verification is not explicit exact-target verification; cleanup and restart-safe quarantine are not fully established. Actual in-flight cancellation and process-kill experiments remain NOT RUN. No automatic retry, force, repair or cutover is authorized.
 
 The owner accepted C1–C6 as the **detailed design candidate for review**, not as an effective replacement of DEC-01. See [ADR-0042](adr/0042-context-aware-migration-executor.md), [compatibility and fault-test proposal](proposals/native-pgx-migration-executor.md), and the [proposed migration contract](contracts/postgresql.md#proposed-native-migration-contract-not-effective). The current golang-migrate v4 engine, existing SQL/history, roles, administrative entry point and active DEC-01 remain authoritative. Native pgx implementation, actual fault execution, engine selection/cutover and merge each require separate authorization. Independent technical acceptance DEFERRED; production readiness NOT ACCEPTED. All new native-executor evidence is NOT RUN.
 
