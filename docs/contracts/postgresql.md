@@ -11,7 +11,7 @@
 | Platform and Identity restore | [RH-01 and RH-02](../proposals/platform-native-pitr-lab.md) cover the bounded physical restore lab. [RH-03](../current-state.md#evidence-at-the-inspected-main-commit) covers selected Identity state reconciliation. | RH-03 remains PARTIAL. Integrated RF-01–08 evidence is NOT RUN, and E2 remains BLOCKED. Full authority coverage and production recovery objectives remain open. |
 | Ledger storage and restore | [K2a](../proposals/ledger-k2a-isolated-persistence.md) covers the initial schema, scoped grants, and restore of a sealed fixture into a separate disposable database. | Full account lifecycle, authorized posting, outbox, and whole-Ledger recovery under the [Ledger acceptance checks](ledger.md#ledger-gate-evidence). |
 
-See the [testing strategy](../testing.md#postgresql-integration-stages) for the integration suite and the [recovery runbook](../runbooks/recovery.md#restore-a-database) for full restore acceptance. Review the [proposed native migration contract](#proposed-native-migration-contract-not-effective) when assessing a future change to DEC-01.
+See the [testing strategy](../testing.md#postgresql-integration-stages) for the integration suite and the [recovery runbook](../runbooks/recovery.md#restore-a-database) for full restore acceptance. The [historical native migration contract](#proposed-native-migration-contract-not-effective) is retained for evidence; OD-02 proposes withdrawal, not adoption.
 
 ## Schemas and roles
 
@@ -53,6 +53,8 @@ Keep `make check` independent of PostgreSQL. Record database test results in the
 
 
 ## Proposed native migration contract (not effective)
+
+**OD-02 retirement decision (2026-12-14; documentation candidate pending ordinary Critical review and merge):** retain effective DEC-01, golang-migrate v4.20.1 and database-committed SHA-256 fingerprints. Withdraw the native executor amendment without ever making it effective. Historical design and evidence below are retained, not current implementation authorization. Issue [#105](https://github.com/herdifirdausss/mamony-go/issues/105) remains open and a prerequisite to Ledger runtime or production use. Independent technical acceptance is not established; production readiness NOT ACCEPTED.
 
 **Candidate only.** [ADR-0042](../adr/0042-context-aware-migration-executor.md) proposes an amendment to DEC-01; current DEC-01 and [current operations runbook](../runbooks/platform-migrations.md) remain effective. Owner accepted C1–C6 (native executor), DA-A (durable admission), IP-D1–D4 (identity and provisioning) and EB-D1–D4 (execution budgets and evidence) as detailed design candidates for documentation review only. No change to the active engine, migration behavior or permissions is authorized here.
 

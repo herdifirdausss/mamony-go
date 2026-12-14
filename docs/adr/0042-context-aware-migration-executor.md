@@ -1,5 +1,11 @@
 # ADR-0042 — Proposed context-aware forward-only migration executor
 
+**Proposed disposition: WITHDRAWN — NEVER EFFECTIVE.**
+
+**OD-02 retirement decision (2026-12-14; documentation candidate pending ordinary Critical review and merge):** retain effective DEC-01, golang-migrate v4.20.1 and database-committed SHA-256 fingerprints. Withdraw the native executor amendment without ever making it effective. Historical design and evidence below are retained, not current implementation authorization. Issue [#105](https://github.com/herdifirdausss/mamony-go/issues/105) remains open and a prerequisite to Ledger runtime or production use. Independent technical acceptance is not established; production readiness NOT ACCEPTED.
+
+Residual risks remain: caller cancellation is not propagated directly to `m.Up()`; the 45-second statement timeout is not a total deadline; dirty/SQL+fingerprint/clean updates are separate transactions; transport failure does not prove rollback; prefix verification is not explicit exact-target verification; cleanup and restart-safe quarantine are not fully established. Actual in-flight cancellation and process-kill experiments remain NOT RUN. No automatic retry, force, repair or cutover is authorized.
+
 **Status: PROPOSED DEC-01 AMENDMENT / OWNER-ACCEPTED DETAILED DESIGN CANDIDATE ONLY.** 2026-11-25; consolidated candidate 2026-11-26. [Foundation issue #105](https://github.com/herdifirdausss/mamony-go/issues/105), [C1–C6 review](https://github.com/herdifirdausss/mamony-go/issues/105#issuecomment-7152858127), [proposal](../proposals/native-pgx-migration-executor.md), [proposed contract](../contracts/postgresql.md#proposed-native-migration-contract-not-effective).
 
 The owner accepted C1–C6 (native executor design), DA-A (durable admission, DA-D1–D7), IP-D1–D4 (identity and provisioning) and EB-D1–D4 (execution budgets and evidence) as design candidates for documentation only. See the [consolidated decision record](../proposals/native-pgx-migration-executor.md#consolidated-admission-identity-and-execution-design). This is not an effective DEC-01 change, implementation or cutover approval. Current DEC-01 retains golang-migrate v4.20.1. Independent technical acceptance DEFERRED; production readiness NOT ACCEPTED. No actual native execution, database migration or fault test is evidenced.
