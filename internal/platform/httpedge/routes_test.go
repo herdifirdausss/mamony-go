@@ -1,10 +1,13 @@
 package httpedge
 
 import (
+	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestListenerRouteIsolation(t *testing.T) {
@@ -84,5 +87,102 @@ func TestIdentitySessionCandidateMethodsRemainUnmounted(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestHealthResponseContract(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name    string
+		handler http.Handler
+		path    string
+		status  string
+	}{
+		{"public liveness", PublicHandler(), "/livez", "alive"},
+		{"private liveness", PrivateHandler(), "/livez", "alive"},
+		{"private readiness", PrivateHandler(), "/readyz", "http-ready"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			out := httptest.NewRecorder()
+			tc.handler.ServeHTTP(out, httptest.NewRequest(http.MethodGet, tc.path, nil))
+			if out.Code != http.StatusOK {
+				t.Fatalf("status=%d want=%d", out.Code, http.StatusOK)
+			}
+			if got := out.Header().Get("Content-Type"); got != "application/json" {
+				t.Errorf("Content-Type=%q", got)
+			}
+			if got := out.Header().Get("Cache-Control"); got != "no-store" {
+				t.Errorf("Cache-Control=%q", got)
+			}
+			var body map[string]string
+			if err := json.Unmarshal(out.Body.Bytes(), &body); err != nil {
+				t.Fatalf("invalid JSON: %v", err)
+			}
+			if len(body) != 1 || body["status"] != tc.status {
+				t.Errorf("body=%v want status=%q only", body, tc.status)
+			}
+		})
+	}
+}
+
+func TestHealthMethodContract(t *testing.T) {
+	t.Parallel()
+	for _, listener := range []struct {
+		name    string
+		handler http.Handler
+		private bool
+	}{
+		{"public", PublicHandler(), false}, {"private", PrivateHandler(), true},
+	} {
+		t.Run(listener.name, func(t *testing.T) {
+			t.Parallel()
+			server := httptest.NewServer(listener.handler)
+			defer server.Close()
+			client := server.Client()
+			client.Timeout = 5 * time.Second
+			for _, path := range []string{"/livez", "/readyz"} {
+				for _, method := range []string{http.MethodHead, http.MethodPost, http.MethodPut, http.MethodDelete} {
+					t.Run(method+" "+path, func(t *testing.T) {
+						want := http.StatusMethodNotAllowed
+						if method == http.MethodHead {
+							want = http.StatusOK
+						}
+						if path == "/readyz" && !listener.private {
+							want = http.StatusNotFound
+						}
+						req, err := http.NewRequest(method, server.URL+path, nil)
+						if err != nil {
+							t.Fatal(err)
+						}
+						resp, err := client.Do(req)
+						if err != nil {
+							t.Fatal(err)
+						}
+						defer resp.Body.Close()
+						if resp.StatusCode != want {
+							t.Errorf("status=%d want=%d", resp.StatusCode, want)
+						}
+						if method == http.MethodHead {
+							body, err := io.ReadAll(resp.Body)
+							if err != nil {
+								t.Fatal(err)
+							}
+							if len(body) != 0 {
+								t.Errorf("HEAD body=%q want empty", body)
+							}
+							if want == http.StatusOK {
+								if got := resp.Header.Get("Content-Type"); got != "application/json" {
+									t.Errorf("Content-Type=%q", got)
+								}
+								if got := resp.Header.Get("Cache-Control"); got != "no-store" {
+									t.Errorf("Cache-Control=%q", got)
+								}
+							}
+						}
+					})
+				}
+			}
+		})
 	}
 }
