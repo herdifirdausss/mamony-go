@@ -1,6 +1,10 @@
 # Platform migrations: operations and recovery
 
-**Effective decision:** [DEC-01](../open-decisions.md#foundation-and-access), accepted 2026-11-21. Use the [PostgreSQL evidence scope](../contracts/postgresql.md#implementation-and-evidence-scope) and [testing strategy](../testing.md#postgresql-integration-stages) to select the applicable checks. [ADR-0042](../adr/0042-context-aware-migration-executor.md) records the proposed native executor amendment.
+**Effective decision:** [DEC-01](../open-decisions.md#foundation-and-access), accepted 2026-11-21. Use the [PostgreSQL evidence scope](../contracts/postgresql.md#implementation-and-evidence-scope) and [testing strategy](../testing.md#postgresql-integration-stages) to select the applicable checks. [ADR-0042](../adr/0042-context-aware-migration-executor.md) records the historical native executor amendment proposed for withdrawal under OD-02.
+
+Residual risks remain: caller cancellation is not propagated directly to `m.Up()`; the 45-second statement timeout is not a total deadline; dirty/SQL+fingerprint/clean updates are separate transactions; transport failure does not prove rollback; prefix verification is not explicit exact-target verification; cleanup and restart-safe quarantine are not fully established. Actual in-flight cancellation and process-kill experiments remain NOT RUN. No automatic retry, force, repair or cutover is authorized.
+
+Issue [#105](https://github.com/herdifirdausss/mamony-go/issues/105) remains open; retirement of the alternative does not authorize Ledger runtime or production.
 
 ## Scope
 
