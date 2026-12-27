@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -77,20 +78,33 @@ func TestHeadingAnchorLinks(t *testing.T) {
 		}
 	})
 	target := filepath.Join(dir, "target.md")
-	if err := os.WriteFile(target, []byte("# Verification\n"), 0600); err != nil {
+	if err := os.WriteFile(target, []byte("# Verification\n# Résumé\n# Résumé\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
 	link := filepath.ToSlash(target)
 	for _, tc := range []struct {
-		fragment  string
-		wantError bool
+		name      string
+		link      string
+		wantError string
 	}{
-		{"verification", false},
-		{"missing-heading", true},
+		{"heading in target", link + "#verification", ""},
+		{"encoded duplicate heading in target", link + "#r%C3%A9sum%C3%A9-1", ""},
+		{"missing heading", link + "#missing-heading", "missing heading anchor"},
+		{"heading only in source", link + "#source-only", "missing heading anchor"},
+		{"invalid fragment escape", link + "#%ZZ", "invalid heading anchor"},
+		{"fragment on directory", filepath.ToSlash(dir) + "#verification", "heading anchor on a directory"},
 	} {
-		err := check("main_test.go", "[target]("+link+"#"+tc.fragment+")")
-		if (err != nil) != tc.wantError {
-			t.Fatalf("anchor=%q error=%v wantError=%v", tc.fragment, err, tc.wantError)
-		}
+		t.Run(tc.name, func(t *testing.T) {
+			err := check("main_test.go", "# Source only\n[target]("+tc.link+")")
+			if tc.wantError == "" {
+				if err != nil {
+					t.Fatalf("expected %q to resolve: %v", tc.link, err)
+				}
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), tc.wantError) {
+				t.Fatalf("check(%q) error = %v, want %q", tc.link, err, tc.wantError)
+			}
+		})
 	}
 }
