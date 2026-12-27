@@ -73,15 +73,34 @@ GitHub documents [active rule lookup](https://docs.github.com/en/rest/repos/rule
 | Existing requirement | Status and missing evidence | Acceptance test for a separately authorized review |
 |---|---|---|
 | GOV-01 | PARTIAL. Preserve the [#13 historical evidence](https://github.com/herdifirdausss/mamony-go/issues/13). No new write probes. | Establish equivalence of an isolated target first. With a harmless fixture verify a compliant PR can proceed. Record refusal of direct and non-fast-forward updates, deletion, stale base, missing context and one failed context with all other conditions satisfied. Keep main-specific proof separate. |
-| GOV-02 | UNSATISFIED. Current threshold is zero. | With an eligible independent human, compare a reviewed positive control with no review, author-only, automation-only, stale review and last-pusher-only cases. Require documented refusal for every invalid case. Record mechanical and human enforcement separately. |
+| GOV-02 | UNSATISFIED. Current threshold is zero. | With an eligible independent human, compare a reviewed positive control with no review, author-only, automation-only, stale review and last-pusher-only cases. Require a documented human refusal for every invalid case. Verify platform rejection separately before claiming mechanical enforcement. |
 | GOV-03 | PARTIAL. Independent protection of review controls is unestablished. | Require separate review of workflows, test assertions and fixtures, required-test roster, build scripts, review policy, templates and security instructions. On an isolated harmless example, show that removing a required assertion or changing its meaning blocks approval even if context names are unchanged. Verify a legitimate additive change still passes. |
 | GOV-04 | PARTIAL. Effective rules and Actions defaults were readable. One successful main update observed. Independent administrative disposition and missing denial cases remain open. | Administrator records rule ID, target, settings, relevant events, date and independent review. Compare the effective rule and exact job source with intended configuration. Missing events, visibility or inconsistent evidence keep the affected claim open. |
 
 The above tests are **NOT RUN** in this review. Use an owner-approved isolated fixture and harmless sample controls. Never disable a real required check or attempt an unapproved write against main. If an isolated equivalent is used, record every difference, clean up only the authorized test resources and keep any unproven main behavior explicit.
 
+### How to evaluate enforcement
+
+**Before a probe**, the trusted administrator records a dated comparison of main and the authorized isolated target. Capture ref patterns and exclusions, effective rules and enforcement mode, bypass actors, test actor permissions, merge methods, review thresholds and freshness, thread resolution, status contexts and source IDs, strictness, workflow revisions and permissions. A spare branch outside the main-only ruleset has no presumed coverage. Identify every difference and the claims it affects. If a relevant difference is unexplained, stop that comparison. A stricter experimental review rule tests only a proposed configuration.
+
+**For each case**, record the target and head SHAs, actor role, expected decision, positive control, single changed condition, observed decision and attributable evidence. Keep two independent fields.
+
+| Decision | Evidence that supports it | Limit |
+|---|---|---|
+| GitHub allowed, refused or unobserved | Administrator links the attempt, exact revision, applicable rule and response or event. Require a successful control under the same conditions. | An unrelated rejection, an unavailable action or a reviewer declining to proceed proves no rule denial. |
+| Human accepted, refused or review pending | Independent reviewer identifies the governing clause, inspects the diff and executed assertions, and records a dated finding and decision. | A green job, an approval count or an administrative readback cannot establish this judgment. |
+
+**GOV-02.** Expect an independent reviewer to reject each invalid approval case even where the current zero threshold permits progress. Record a mechanical gap if the platform permits it.
+
+**GOV-03.** Compare a trusted baseline with both an additive fixture and a removed or weakened assertion under the same job name. Link the changed assertion to its AC and inspect the actual test results. Require the reviewer to refuse the weakened variant even if all jobs pass. Claim automated protection only with a separate observed refusal attributable to that control.
+
+The administrator records cleanup and residual differences. Keep GOV-01/04 partial where main-specific evidence is missing.
+
 ### G3 — Design for independent review
 
 A contributor with change access can alter policy, workflows or tests. Trust the independent reviewer to compare the diff with the governing requirements and the administrator to control repository settings. Do not give the proposed diff authority over its own approval. A compromised administrator or colluding reviewers remain outside this assurance. Keep approval records attributable and exclude credentials, private reviewer information and workflow tokens.
+
+**Proposed reviewer eligibility test.** The owner records the reviewer’s remit and availability in #13. The reviewer confirms relevant expertise, independence from authorship and conflicts, and the scope of the engagement. Owner self-review and AI review do not qualify. A one-time external assessment covers only its recorded subject and revisions. It grants no ongoing maintainer role or solo eligibility. If a qualified independent person becomes available for continuing maintenance and review, suspend any solo exception and reassess under the [existing exit conditions](../development-workflow.md#g7--production-acceptance-and-exit-conditions). Use ordinary gates whenever availability or independence is uncertain. Reassess on a role change and before relying on any exception.
 
 1. **Choose the review path.** The owner may retain ordinary Critical review indefinitely. To pursue prospective solo eligibility, authorize a policy-only draft separately. An independent reviewer evaluates current obligations, historical deviations and the exact replacement. If no reviewer is available, keep that route blocked.
 2. **Compare obligations before any adoption.** Inspect `AGENTS.md`, the lifecycle, engineering and testing guidance, feature proposal and PR templates, context-pack and PR-evidence skills. Record old and proposed clauses side by side. Preserve the bounded scope, accepted ACs and design, negative tests, containment, independent-review limits, exact head and target, separate owner merge, test integrity, expiry and production gates. Reject changes that replace these with CI alone.
@@ -89,6 +108,10 @@ A contributor with change access can alter policy, workflows or tests. Trust the
 4. **Preserve historical truth.** Only contemporaneous evidence for the revised #89 candidate and [actual #95 pair](https://github.com/herdifirdausss/mamony-go/issues/13#issuecomment-7197932147) can resolve their historical gaps. Verify actual actors, scope, time, revisions and link to the merge. Without that evidence keep both gaps open. New decisions operate prospectively.
 
 ### G4–G7 — Review packet and stop conditions
+
+**Decision requested now.** Ask a governance and Actions reviewer to accept or reject this verification method. Record the proposed reviewer classification, limits of the isolated comparison, evidence required for each refusal and remaining blind spots. A conditional decision leaves the listed conditions open. This plan contains no replacement policy diff. Its review cannot satisfy GOV-X03-01 for adoption.
+
+**Separate adoption candidate.** If authorized later, attach a table with one row per existing obligation. Include the source path, revision and clause, exact proposed replacement or deletion, effect on enforcement, evidence and reviewer disposition. Trace each obligation in step 2 above to its surviving text. Missing coverage, unresolved weakening or a changed target stops adoption pending renewed review. Preserve the #89 and #95 gaps regardless of prospective disposition. Apply the following steps to that candidate.
 
 | Existing step | Deliverable and stop condition |
 |---|---|
