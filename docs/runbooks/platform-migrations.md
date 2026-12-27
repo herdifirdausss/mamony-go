@@ -66,3 +66,16 @@ Before adding a new migration, use the [migration file validation tests](../../i
 - **Release evidence pending:** production secret provisioning, deployment image and grants, capability-level tenant authorization, long-running migration performance, and full recovery for the deployed scopes.
 
 Record `PASS`, `FAIL` or `NOT RUN` separately. A green SQL fixture CI job is **not** evidence that live traffic can safely perform financial transactions.
+
+### Reading the evidence for DEC-01
+
+The [shared runner](../../internal/platform/migration/runner.go) serves Platform, Identity and Ledger. Keep results separate by target and failure point when reviewing [#105](https://github.com/herdifirdausss/mamony-go/issues/105).
+
+| Existing check | What the check exercises | Evidence still needed |
+|---|---|---|
+| [Ledger K2a migration](../../tools/postgrestest/ledger_k2a_integration_test.go) | The caller cancels before calling `RunLedger`. A separate case holds the advisory lock and checks refusal. | In-flight cancellation, total elapsed time and lock cleanup after interruption. |
+| [Platform migration](../../tools/postgrestest/platform_migration_integration_test.go) and Ledger K2a | A failing SQL batch rolls back its DDL and leaves the version dirty. K2a also sets the dirty flag on an already committed baseline and checks that a rerun refuses it. | Actual process interruption between metadata and body commits, lost commit acknowledgement and recovery across restart. |
+| [Identity migration](../../tools/postgrestest/identity_migration_integration_test.go) | The fixture populates v34 before upgrading to v35 and checks preserved rows and fingerprints. | Each additional supported upgrade needs its own populated starting state. Replaying a fresh installation exercises a different path. |
+| [History verification](../../internal/platform/migration/verification.go) | The verifier compares fingerprints through the applied version. A valid prefix can end before the intended release version. | Evidence that the final version, clean state and complete history match the intended release target. |
+
+The [migration lab retirement proposal](../proposals/migrationlab-retirement.md) concerns research files. Its archive and review checks cannot establish any of the missing runtime results above.
