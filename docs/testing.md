@@ -59,6 +59,8 @@ Before claiming a database or recovery gate, verify the applicable upgrade paths
 
 ## Test evidence for AI changes
 
+For a Routine draft, use the [Routine PR evidence guide](templates/routine-pr-evidence.md) for a compact workflow and copyable evidence table.
+
 For every PR record the AC ID, test function / scenario, the adversarial case or invariant, exact command, resulting commit/fixture and observed outcome. Use `PASS`/`FAIL`/`NOT RUN`; only use `N/A-disabled` for a verifiably absent feature. For critical changes, request review of changed tests and inspect unexpected fixture or assertion deletions.
 
 When an agent introduces a bug that slipped through, add a **minimal failing regression first**, then fix the behavior, and if the error is structural add a deterministic architecture/static check. This forms a feedback loop; more prose without enforcement is not a guardrail.
