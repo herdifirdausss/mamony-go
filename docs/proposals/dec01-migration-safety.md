@@ -2,7 +2,9 @@
 
 **PROPOSED · Critical · G1–G4 review only · Implementation BLOCKED**
 
-Platform owns [#105](https://github.com/herdifirdausss/mamony-go/issues/105) under [#14](https://github.com/herdifirdausss/mamony-go/issues/14). The repository owner decides product scope and acceptable operational limits. An independent human technical reviewer has yet to accept the design. Reviewed 27 December 2026 against [main bd28186](https://github.com/herdifirdausss/mamony-go/commit/bd28186a3cfb5db9c2deff8125457d298901444e). Apply the [ordinary lifecycle](../development-workflow.md#choose-a-change-path) while [#13](https://github.com/herdifirdausss/mamony-go/issues/13) remains unresolved.
+Platform owns [#105](https://github.com/herdifirdausss/mamony-go/issues/105) under [#14](https://github.com/herdifirdausss/mamony-go/issues/14). The repository owner decides product scope and acceptable operational limits. An independent human technical reviewer has yet to accept the design. Reviewed 27 December 2026 against [main 6c6fe85](https://github.com/herdifirdausss/mamony-go/commit/6c6fe858d0b98e2de47a012755ab83d72c0b9421). Apply the [ordinary lifecycle](../development-workflow.md#choose-a-change-path) while [#13](https://github.com/herdifirdausss/mamony-go/issues/13) remains unresolved.
+
+**Owner decision · 27 December 2026.** The repository owner approved the scope and execution budget for characterizing the existing DEC-01 runner on isolated, disposable PostgreSQL 18.7 fixtures. The approved scope covers observation of the current engine only. The owner authorized publication of this plan for independent review. Technical acceptance, fixture implementation, fault execution, changes to the runner or repository settings, merge and activation remain separate decisions.
 
 **Recommendation.** Keep DEC-01 and first characterize the pinned runner on isolated fixtures. Treat any unresolved attempt as a reason to stop further migration work. Approve a design for enforcement only after the experiment shows which phases can be controlled. Ledger runtime and production remain gated. The [K2a exception](https://github.com/herdifirdausss/mamony-go/issues/86#issuecomment-7152710471) covers isolated persistence only.
 
@@ -43,7 +45,7 @@ An authorized operator should know whether the requested schema version is prove
 
 **Feasibility gates.** The first characterization may only observe the existing writer. Enforcing this design later requires proof of control over both sessions, approved immutable inputs, all credential paths, restores and a durable store with independent continuity. A local file or in-memory flag alone cannot demonstrate these properties. Do not assume the archived research journal provides them.
 
-**Budget for owner review.** Start with the earlier caller deadline or 180 seconds total for normal work. Measure all phases from entry. Reserve 10 seconds for final verification and allow a separate combined 10-second cleanup and observation target with no new migration work. Treat the existing 45 seconds as a driver statement setting. Do not assume a per-version limit or hard exit guarantee. Report measured overruns and maintain the hold. If the owner requires a hard wall-clock cutoff, require separate supervisor and writer-termination evidence before accepting that requirement.
+**Owner-approved experiment budget.** Start with the earlier caller deadline or 180 seconds total for normal work. Measure all phases from entry. Reserve 10 seconds for final verification and allow a separate combined 10-second cleanup and observation target with no new migration work. Treat the existing 45 seconds as a driver statement setting. Do not assume a per-version limit or hard exit guarantee. Report measured overruns and maintain the hold. If the owner requires a hard wall-clock cutoff, require separate supervisor and writer-termination evidence before accepting that requirement.
 
 ## G4 — Proposed verification plan
 
