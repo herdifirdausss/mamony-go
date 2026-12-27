@@ -81,10 +81,16 @@ func TestIdentityAnonymousAdmission(t *testing.T) {
 		}
 	})
 	t.Run("per-client budget charges independent email addresses", func(t *testing.T) {
+		// PostgreSQL assigns each request to a fixed UTC minute. Start
+		// with enough time for the batch and bound it to that minute.
+		windowStart, deadline := admissionTestMinute(t, ctx, admin)
+		batchCtx, cancelBatch := context.WithDeadline(ctx, deadline)
+		defer cancelBatch()
+
 		ip := netip.MustParseAddr("192.0.2.127")
 		winners := 0
 		for i := 0; i < 12; i++ {
-			ok, err := gate.Admit(ctx, usecase.AnonymousRegister,
+			ok, err := gate.Admit(batchCtx, usecase.AnonymousRegister,
 				fmt.Sprintf("unregistered%d@example.test", i), ip)
 			if err != nil {
 				t.Fatalf("client budget write failed: %v", err)
@@ -98,7 +104,7 @@ func TestIdentityAnonymousAdmission(t *testing.T) {
 		}
 		var count int
 		err := admin.QueryRow(ctx, `SELECT count(*) FROM mamony_identity.anonymous_admission_buckets
-			WHERE action='REGISTER' AND scope='CLIENT_MINUTE' AND hits=8`).Scan(&count)
+			WHERE action='REGISTER' AND scope='CLIENT_MINUTE' AND window_start=$1 AND hits=8`, windowStart).Scan(&count)
 		if err != nil || count < 1 {
 			t.Fatalf("per-client budget was not durably capped: %d %v", count, err)
 		}
@@ -117,4 +123,27 @@ func TestIdentityAnonymousAdmission(t *testing.T) {
 			t.Fatalf("admission accidentally created account records: %d %v", emailRows, err)
 		}
 	})
+}
+
+// admissionTestMinute reserves at least ten seconds for the serial test batch.
+// Use the database clock for the window and a conservative local deadline
+// measured from before the clock read. Only wait near a boundary.
+func admissionTestMinute(t *testing.T, ctx context.Context, admin *pgx.Conn) (time.Time, time.Time) {
+	t.Helper()
+	for {
+		sampleStarted := time.Now()
+		var dbNow time.Time
+		if err := admin.QueryRow(ctx, "SELECT clock_timestamp()").Scan(&dbNow); err != nil {
+			t.Fatalf("read admission fixture clock: %v", err)
+		}
+		windowStart := dbNow.UTC().Truncate(time.Minute)
+		windowEnd := windowStart.Add(time.Minute)
+		deadline := sampleStarted.Add(windowEnd.Sub(dbNow))
+		if time.Until(deadline) >= 10*time.Second {
+			return windowStart, deadline
+		}
+		if _, err := admin.Exec(ctx, "SELECT pg_sleep_until($1::timestamptz)", windowEnd); err != nil {
+			t.Fatalf("wait for next admission test minute: %v", err)
+		}
+	}
 }
