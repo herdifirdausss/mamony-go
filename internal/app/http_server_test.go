@@ -76,17 +76,31 @@ func TestRunStartsAndStops(t *testing.T) {
 		t.Fatal("listeners did not start")
 	}
 
-	client := &http.Client{Timeout: time.Second}
+	// Assert the first response status for every probe.
+	client := &http.Client{
+		Timeout: time.Second,
+		CheckRedirect: func(*http.Request, []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
+	}
 	for _, tc := range []struct {
-		name string
-		url  string
-		code int
+		name   string
+		method string
+		url    string
+		code   int
 	}{
-		{"private readiness", "http://" + addresses.Private + "/readyz", http.StatusOK},
-		{"readiness not public", "http://" + addresses.Public + "/readyz", http.StatusNotFound},
+		{"public liveness", http.MethodGet, "http://" + addresses.Public + "/livez", http.StatusOK},
+		{"private readiness", http.MethodGet, "http://" + addresses.Private + "/readyz", http.StatusOK},
+		{"readiness not public", http.MethodGet, "http://" + addresses.Public + "/readyz", http.StatusNotFound},
+		{"payment probe not public", http.MethodPost, "http://" + addresses.Public + "/v1/payments", http.StatusNotFound},
+		{"payment probe not private", http.MethodPost, "http://" + addresses.Private + "/v1/payments", http.StatusNotFound},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			resp, err := client.Get(tc.url)
+			req, err := http.NewRequestWithContext(ctx, tc.method, tc.url, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			resp, err := client.Do(req)
 			if err != nil {
 				t.Fatal(err)
 			}
