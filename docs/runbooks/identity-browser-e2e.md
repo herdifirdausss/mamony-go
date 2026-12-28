@@ -18,15 +18,16 @@ The test uses a disposable PostgreSQL 18 fixture under `mamony_test_*` on loopba
 
 ## Required CI (separate gate)
 
-The workflow `.github/workflows/identity-real-browser-e2e.yml` runs a fourth infrastructure-heavy suite *in addition to* the existing baseline, PostgreSQL, browser VM contract and Go architecture gates. It provisions PostgreSQL 18.7 as a local CI service, uses exactly the same synthetic role credentials as the established `postgres-integration.yml`, installs pinned Go and Node **22.16.0**, installs pinned Playwright **1.65.1**, downloads the corresponding **Chromium headless shell**, bootstraps/validates database roles and migrations with `make integration`, and then runs:
+The [Chromium and PostgreSQL workflow](../../.github/workflows/identity-real-browser-e2e.yml) runs the unmounted email verification, session, and password-change suites. It provisions disposable PostgreSQL 18.7 and installs Go from [`.go-version`](../../.go-version), Node **22.16.0**, Playwright **1.65.1**, and the matching Chromium headless shell. The job runs `make integration` to bootstrap and verify the synthetic database roles and migrations, then runs the browser suites.
 
 ```sh
-go test -tags=integration,browser_e2e \
-  -run '^TestIdentityZBrowserVerificationE2E$' \
-  -count=1 -timeout=3m ./internal/modules/identity/internal/integration/browser
+go test -tags=integration,browser_e2e -run '^TestIdentityZBrowser(Verification|Session|PasswordChange)E2E$' \
+  -count=1 -timeout=6m ./internal/modules/identity/internal/integration/browser
 ```
 
-Reproduce locally only after creating the standard disposable PostgreSQL 18 loopback role fixture. Run `make integration-local` first only for the standard database suite, then keep a compatible disposable container available if running browser E2E. The browser job uses npm-installed packages **only for CI** and does not modify `go.mod`, ship npm assets or add a production JavaScript runtime. No Playwright trace, video, screenshot containing a verification fragment, or secret-bearing network log is uploaded automatically.
+For a local browser run, use a disposable PostgreSQL 18.7 loopback fixture with the synthetic `TEST_*` role URLs and the test dependencies shown in the workflow. Run `make integration` against that fixture, then run the browser command while the fixture is still available. The separate `make integration-local` command runs the database suite and removes its container on exit.
+
+Playwright and Chromium are test dependencies. No Playwright trace, video, screenshot containing a verification fragment, or secret-bearing network log is uploaded automatically.
 
 ## Known limits — no production-readiness claim
 
@@ -44,7 +45,7 @@ Actual Chromium proves that the `__Host-mamony_sid` response cookie is accepted 
 
 The fixture then **drops the final logout response after the PostgreSQL revoke committed**. Chromium retains its cookie because it never received the deletion, but the actual Resolve rejects it; no client-side automatic replay occurs. This demonstrates why a lost response must not be reported as a confirmed logout to the user. Database evidence checks exactly two SESSION_CREATED and two SESSION_REVOKED events, and both application listeners still return 404 for all session paths.
 
-The pinned Chromium/PostgreSQL CI job now runs both browser tests:
+At the time of #44, the job used the command below for verification and sessions. Use the [current CI command](#required-ci-separate-gate) for all three suites.
 
 ```sh
 go test -tags=integration,browser_e2e \
