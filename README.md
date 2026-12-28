@@ -26,14 +26,29 @@ make check
 make run
 ```
 
-From a second terminal, use the default listener addresses to check the process.
+From a second terminal, use the default loopback addresses to check the HTTP process.
 
 ```sh
-curl -i http://127.0.0.1:8080/livez
-curl -i http://127.0.0.1:8081/readyz
+curl --max-time 5 -i http://127.0.0.1:8080/livez
+curl --max-time 5 -i http://127.0.0.1:8081/readyz
+curl --max-time 5 -i http://127.0.0.1:8080/readyz
 ```
 
-The private listener binds to loopback. Use `MAMONY_PUBLIC_ADDR` and `MAMONY_PRIVATE_ADDR` to set listener addresses. The private readiness endpoint checks the HTTP process. See [engineering practices](docs/engineering.md#verification) for the test and CI commands.
+| Probe | Expected result |
+|---|---|
+| Public `/livez` on port 8080 | HTTP 200 with `{"status":"alive"}` |
+| Private `/readyz` on port 8081 | HTTP 200 with `{"status":"http-ready"}` |
+| Public `/readyz` on port 8080 | HTTP 404 |
+
+These responses verify process health and listener separation. The private readiness check covers the HTTP process only. Stop the local process with Ctrl+C in the terminal running it.
+
+If startup reports that an address is already in use, look for `bind public:` or `bind private:` in the error. The label identifies the listener that could not bind. Restart with two different available loopback ports. For example, if ports 18080 and 18081 are available:
+
+```sh
+MAMONY_PUBLIC_ADDR=127.0.0.1:18080 MAMONY_PRIVATE_ADDR=127.0.0.1:18081 make run
+```
+
+Use the corresponding public and private ports in all three probes. See [engineering practices](docs/engineering.md#verification) for the test and CI commands.
 
 ## Disposable PostgreSQL integration tests
 
