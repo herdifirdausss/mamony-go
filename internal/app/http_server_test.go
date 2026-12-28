@@ -76,7 +76,13 @@ func TestRunStartsAndStops(t *testing.T) {
 		t.Fatal("listeners did not start")
 	}
 
-	client := &http.Client{Timeout: time.Second}
+	// Assert the first response status for every probe.
+	client := &http.Client{
+		Timeout: time.Second,
+		CheckRedirect: func(*http.Request, []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
+	}
 	for _, tc := range []struct {
 		name   string
 		method string
