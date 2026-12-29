@@ -17,6 +17,28 @@ The default HTTP process serves health endpoints. Internal component and lab sui
 
 `make integration` requires guarded disposable database URLs and verifies the named required tests from Go's JSON events. It fails on an unsafe target, missing fixtures or checks, unavailable `psql`, or any test failure. Record the actual fixture and command with the result.
 
+## Local disposable PostgreSQL verification
+
+Install the `psql` client and start a local Docker daemon. The required Ledger K2a tests use the local Unix socket at `/var/run/docker.sock` and create their own disposable containers from an existing `postgres:18.7` image. Use the same daemon for the [outer local runner](../tools/postgrestest/run-local.sh) and the [K2a fixture](../tools/postgrestest/ledger_k2a_lab_test.go). The subshell leaves your usual Docker context unchanged.
+
+```sh
+(
+  unset DOCKER_CONTEXT
+  export DOCKER_HOST=unix:///var/run/docker.sock
+  docker info --format '{{.ServerVersion}}' &&
+    docker image inspect --format '{{.Id}}' postgres:18.7 &&
+    make integration-local
+)
+```
+
+If the image is missing on that daemon, cache it there and repeat the command above.
+
+```sh
+env -u DOCKER_CONTEXT DOCKER_HOST=unix:///var/run/docker.sock docker pull postgres:18.7
+```
+
+Record the exit status and the final `PostgreSQL integration gate: PASS` line together. For Ledger K2a evidence, retain the named migration, currency, storage, privileges, restore, and containment results. The [gate roster](../tools/testgate/main.go) lists the required checks. The [K2a evidence table](proposals/ledger-k2a-isolated-persistence.md#acceptance-evidence) gives the scope. The suite uses synthetic roles and loopback databases. Runtime integration and full Ledger recovery have separate acceptance gates.
+
 ## Go test conventions
 
 - Test names express behavior, e.g. `TestJournalRejectsDifferentPayloadForSameKey`. Use table-driven cases and descriptive `t.Run` names for variants. Distinguish valid and rejected transitions.
