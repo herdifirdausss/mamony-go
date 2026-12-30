@@ -1,4 +1,4 @@
-.PHONY: check fmt-check vet unit architecture docs skills archlint test-report build race lint security run test-repeat coverage integration integration-local migrations-check migrate-platform migrate-identity
+.PHONY: check fmt-check vet unit architecture docs skills archlint test-report build race lint security run test-repeat coverage integration integration-local identity-session-pilot migrations-check migrate-platform migrate-identity
 
 check: fmt-check vet unit architecture docs skills migrations-check build
 
@@ -31,6 +31,10 @@ integration:
 # Start a disposable, loopback-only PostgreSQL container and clean it up.
 integration-local:
 	sh tools/postgrestest/run-local.sh
+
+# Run the unmounted Identity session harness on a disposable macOS ARM64 fixture.
+identity-session-pilot:
+	exec python3 -B tools/postgrestest/identity_session_pilot.py
 
 architecture:
 	go run ./tools/archcheck
